@@ -2,6 +2,7 @@
 const $=q=>document.querySelector(q)
 const clock=m=>(m>Game.END?'次日 ':'')+String(Math.floor((m>Game.END?m%Game.END:m)/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
 const weekday=s=>'周'+'一二三四五六日'[Game.weekday(s)]
+const goalText='¥'+(Game.GOAL/10).toLocaleString('en-US')
 const amount=n=>'¥'+(n/10).toFixed(1)
 const offerTotal=o=>o.gross*o.units
 const workLeft=s=>Math.max(0,Game.WORK_LIMIT-s.work)
@@ -15,7 +16,7 @@ const distance=m=>m<1000?Math.round(m)+' 米':km(m)+' km'
 const km=m=>(m/1000).toFixed(1)
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const dlg=$('#dialog')
-const key='edge-rider.v'+Game.rules,previous=['edge-rider.v8','edge-rider.v7','edge-rider.v6','edge-rider.v5','edge-rider.v4','neon-rider.v3','neon-rider.v2']
+const key='edge-rider.v'+Game.rules,previous=['edge-rider.v9','edge-rider.v8','edge-rider.v7','edge-rider.v6','edge-rider.v5','edge-rider.v4','neon-rider.v3','neon-rider.v2']
 let store,game,tab,selected,saving=true,toastTimer,audioCtx
 let paused=false,elapsed=0,lastTick=performance.now(),switchedAt=-Infinity
 const frozen=()=>paused||dlg.open||document.hidden||game.over||!!game.event
@@ -253,7 +254,7 @@ function render(center=false,redraw=true){
   $('#rank').textContent=title
   patch($('#identity'),esc(store.name)+icon('edit',13))
   const progress=Math.min(100,s.income/Game.GOAL*100)
-  patch($('#level'),'<div class="track"><i style="width:'+progress+'%"></i></div>月收入 <b>'+amount(s.income)+'</b> / 10000')
+  patch($('#level'),'<div class="track"><i style="width:'+progress+'%"></i></div>月收入 <b>'+amount(s.income)+'</b> / '+Game.GOAL/10)
   patch($('#garage'),icon('rider',22)+'<span>车库</span><b>'+Game.speed(s)+' km/h</b>'+icon('chevron',13))
   $('#garage').title=Game.bikes[s.bike].name+' · 钱包 '+amount(s.wallet)
   showTime()
@@ -355,7 +356,7 @@ function act(type,a,b){
   }
   if(tick&&job&&workLeft(game)===30)toast('今日还可接单 30 分钟 · 只计实际工时')
   if(tick&&job&&game.work===Game.WORK_LIMIT)toast('今日工时已满，已接订单可继续送达')
-  if(!champ&&game.champion)toast('月收入突破 ¥10,000 · 传奇单王！')
+  if(!champ&&game.champion)toast('月收入达到 '+goalText+' · 传奇单王！')
   if(game.over){if(game.fatal)tone('warn');record()}
   const changed=job!==game.job||expired||n!==game.plan.length||!!game.event
   const roadChange=wasFresh!==Game.energized(game)||oldFatigue!==Game.fatigue(game.stamina)||game.time%15===0||weather!==Game.weather(game)
@@ -447,9 +448,11 @@ function incident(){
   const {period,title,desc,one,dt,two,fast,dialogue}=RiderRadio.incident(game,o)
   const extra=type==='wait'?0:o.units-1
   const choice=(id,label,sub)=>btn('choose','<strong>'+label+'</strong><small>'+sub+'</small>','choice','data-id="'+id+'"')
-  const alt=type==='wait'?(canLeave?choice(1,two,'稍后回来取单'):''):choice(1,two,'+'+(fast+extra)+' 分钟 · 可能差评')
+  const tooLate=minutes=>game.time+minutes+extra-o.deadline>=6
+  const review=type==='wait'?'':tooLate(fast)?'超时必差评':'差评 '+Game.badReviewChance(game,type)+'%'
+  const alt=type==='wait'?(canLeave?choice(1,two,'稍后回来取单'):''):choice(1,two,'+'+(fast+extra)+' 分钟 · '+review)
   const gain=wait?percent(Game.waitRest(game.stamina,wait))-percent(game.stamina):0
   const benefit=gain?' · 体力 +'+gain+'%':' · 含取件时间'
   const voice=type==='wait'?'商家':'骑手群'
-  modal(title,'<p>'+desc+'</p>'+radioLine(voice,dialogue)+row('当前时间',clock(game.time)+' · '+period)+row('要求送达',clock(o.deadline))+choice(0,one,'+'+(wait?wait+1:dt+extra)+' 分钟'+(wait?benefit:' · 稳妥交付'))+alt,true)
+  modal(title,'<p>'+desc+'</p>'+radioLine(voice,dialogue)+row('当前时间',clock(game.time)+' · '+period)+row('要求送达',clock(o.deadline))+choice(0,one,'+'+(wait?wait+1:dt+extra)+' 分钟'+(wait?benefit:tooLate(dt)?' · 超时必差评':' · 稳妥交付'))+alt,true)
 }

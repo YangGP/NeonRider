@@ -146,15 +146,15 @@ test('upgrade debit, daily reset and rollover for a solo rider without boost',()
     assert.equal(s.wallet,month-paid)
     assert.ok(s.history.every(o=>o.gross===o.pay+o.commission&&o.commission>o.pay&&o.net>=0&&o.net===o.pay+o.tip+o.sprintBonus+o.comboBonus-o.fine-o.penalty))
     if(s.champion&&!champ)champ=i
-    assert.equal(s.champion,month>=100000)
+    assert.equal(s.champion,month>=Game.GOAL)
     assert.equal(s.time,Game.END)
     assert.equal(s.cash,s.history.reduce((sum,o)=>sum+o.net,0))
     assert.ok(s.history.every(o=>o.at<=Game.END))
     assert.deepEqual(Game.replay(s.seed,s.actions,start),s)
     start=Game.following(s)
   }
-  assert.equal(Game.rank(99999),3)
-  assert.equal(Game.rank(100000),4)
+  assert.equal(Game.rank(Game.GOAL-1),3)
+  assert.equal(Game.rank(Game.GOAL),4)
   assert.equal(champ,0)
   assert.ok(swaps>0)
   assert.deepEqual(start,{rules:Game.rules,stamina:1000,streak:0,lastAccept:-30,tired:false,freshUntil:120,power,month:2,day:1,income:0,wallet:month-paid,bike:3,champion:false})
@@ -781,4 +781,43 @@ test('new careers open at breakfast and replay without shifting midnight saves',
   const day=Game.newCareer(1)
   action(day,'finish')
   assert.equal(Game.create(2,Game.following(day)).time,0)
+})
+
+test('quick handoffs use the displayed rating, bounded at both ends',()=>{
+  const s=Game.newCareer(3)
+  assert.equal(Game.badReviewChance(s,'stairs'),20)
+  assert.equal(DispatchV9.badReviewChance(s,'stairs'),40)
+  s.history=[{late:1},{},{}]
+  assert.equal(Game.rating(s),'4.5')
+  assert.equal(Game.badReviewChance(s,'stairs'),40)
+  s.history=[{bad:true}]
+  assert.equal(Game.badReviewChance(s,'stairs'),60)
+  assert.equal(Game.badReviewChance(s,'wait'),0)
+  // Identical random roll and delivery choice, different reputation.
+  for(const low of [false,true]){
+    const state=Game.newCareer(3)
+    action(state,'take',1)
+    state.plan.shift()
+    state.event={type:'stairs'}
+    state.rng=0 // first roll is 23
+    if(low)state.history=[{bad:true}]
+    action(state,'choose',1)
+    assert.equal(state.job.bad,low)
+  }
+})
+test('V9 keeps earned titles and completed delivery decisions during migration',()=>{
+  const start={...DispatchV9.newCareer(3).start,income:99999}
+  const s=DispatchV9.create(3,start)
+  actionForOld('take',1)
+  function actionForOld(...args){assert.ok(DispatchV9.act(s,...args))}
+  while(s.plan.length){
+    if(s.event)actionForOld('choose',s.event.type==='office'?1:0)
+    else if(s.job)actionForOld('tick',s.job.left)
+    else actionForOld('ride')
+  }
+  assert.ok(s.champion)
+  const restored=Game.replay(3,[],start,legacyFrom(9,s.actions))
+  assert.deepEqual(restored.history,s.history)
+  assert.ok(restored.champion)
+  assert.equal(Game.rank(100000),3)
 })

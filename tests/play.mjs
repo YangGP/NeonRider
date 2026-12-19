@@ -28,6 +28,7 @@ try{
   assert.match(await page.innerText('#condition'),/疲劳度 0%/)
   assert.equal(await page.evaluate(()=>store.name),'原昵称')
   assert.equal(await page.inputValue('#riderName'),'原昵称')
+  assert.match(await page.innerText('.welcome'),/10,500/)
   await shot('welcome')
   await page.keyboard.press('Escape')
   await page.waitForTimeout(1100)
@@ -63,7 +64,7 @@ try{
   await tap('expand')
   await tap('plus');await tap('minus');await tap('focus')
   await tap('mode');await tap('mode')
-  await tap('garage');await shot('garage');assert.match(await page.innerText('.radioLine'),/义体诊所/);await tap('close')
+  await tap('garage');await shot('garage');assert.match(await page.innerText('dialog'),/台铃[\s\S]*雅迪[\s\S]*九号/);assert.match(await page.innerText('.radioLine'),/义体诊所/);await tap('close')
   await page.tap('#power')
   assert.match(await page.innerText('dialog'),/单车不需要换电/)
   await tap('close')
@@ -301,7 +302,11 @@ try{
   await migrated.click('[data-action="begin"]')
   assert.deepEqual(await migrated.evaluate(()=>[store.name,game.time,game.active[0].pay,game.offers[0].pay,paused]),['老骑手',1083,158,50,true])
   await migrated.reload()
-  assert.ok(await migrated.evaluate(()=>game.job&&game.legacy.legacy.legacy.legacy.legacy.legacy.legacy.length===3&&!!localStorage.getItem('neon-rider.v2')))
+  assert.ok(await migrated.evaluate(()=>{
+    let journal=game.legacy
+    while(journal?.legacy)journal=journal.legacy
+    return game.job&&journal.length===3&&!!localStorage.getItem('neon-rider.v2')
+  }))
   const previous=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true})
   previous.on('pageerror',e=>errors.push(e.message))
   await previous.addInitScript(()=>localStorage.setItem('edge-rider.v5',JSON.stringify({
@@ -309,7 +314,7 @@ try{
   })))
   await previous.goto(url)
   await previous.reload()
-  assert.deepEqual(await previous.evaluate(()=>[store.version,game.time,game.job.phase,game.active.length,paused,!!localStorage.getItem('edge-rider.v5')]),[9,2,'travel',1,true,true])
+  assert.deepEqual(await previous.evaluate(()=>[store.version,game.time,game.job.phase,game.active.length,paused,!!localStorage.getItem('edge-rider.v5')]),[10,2,'travel',1,true,true])
   await hiddenOdds(previous)
   const v6=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
   v6.on('pageerror',e=>errors.push(e.message))
@@ -318,7 +323,7 @@ try{
   })))
   await v6.goto(url)
   await v6.reload()
-  assert.deepEqual(await v6.evaluate(()=>[store.version,game.job.rules,game.work,game.time,!!localStorage.getItem('edge-rider.v6')]),[9,6,2,2,true])
+  assert.deepEqual(await v6.evaluate(()=>[store.version,game.job.rules,game.work,game.time,!!localStorage.getItem('edge-rider.v6')]),[10,6,2,2,true])
   const v7=await browser.newPage()
   v7.on('pageerror',e=>errors.push(e.message))
   await v7.addInitScript(()=>localStorage.setItem('edge-rider.v7',JSON.stringify({
@@ -326,7 +331,7 @@ try{
   })))
   await v7.goto(url)
   await v7.reload()
-  assert.deepEqual(await v7.evaluate(()=>[store.version,game.event?.type,game.relays,game.history.length,!!localStorage.getItem('edge-rider.v7')]),[9,'relay',1,1,true])
+  assert.deepEqual(await v7.evaluate(()=>[store.version,game.event?.type,game.relays,game.history.length,!!localStorage.getItem('edge-rider.v7')]),[10,'relay',1,1,true])
   await v7.close()
   const v8=await browser.newPage()
   v8.on('pageerror',e=>errors.push(e.message))
@@ -335,10 +340,19 @@ try{
   })))
   await v8.goto(url)
   await v8.reload()
-  assert.deepEqual(await v8.evaluate(()=>[store.version,game.event?.type,game.relays,game.history.length,!!localStorage.getItem('edge-rider.v8')]),[9,'relay',1,1,true])
+  assert.deepEqual(await v8.evaluate(()=>[store.version,game.event?.type,game.relays,game.history.length,!!localStorage.getItem('edge-rider.v8')]),[10,'relay',1,1,true])
   await v8.click('[data-action="choose"][data-id="1"]')
   assert.ok(await v8.evaluate(()=>game.job&&game.auto&&game.plan[0].id===game.active[0].id))
   await v8.close()
+  const v9=await browser.newPage()
+  await v9.addInitScript(()=>localStorage.setItem('edge-rider.v9',JSON.stringify({
+    version:9,name:'早班',introduced:true,speed:1,seed:3,paused:true,scores:[],
+    start:{month:1,day:1,time:480,income:0,wallet:0,bike:0,champion:true},actions:[['take',1]]
+  })))
+  await v9.goto(url)
+  await v9.reload()
+  assert.deepEqual(await v9.evaluate(()=>[store.version,game.time,game.champion,game.active.length]),[10,480,true,1])
+  await v9.close()
   await v6.evaluate(()=>{
     game=Game.create(3)
     for(const a of [['boost'],['take',1],['take',2],['optimize'],['ride']])Game.act(game,...a)
@@ -434,7 +448,7 @@ try{
   await tap('restart')
   assert.ok(await page.evaluate(()=>!game.over&&game.day===1&&store.scores.some(row=>row.terminal)))
   assert.deepEqual(errors,[])
-  console.log('PASS: touch, timer, paused routing, restore in motion, continuous delivery, rest, midnight, wallet, ledger, leaderboard, vehicle upgrade, battery swap, low battery stop, old saves, rest, menu, restart, full speed, accident, mandatory relay, hidden odds, fatigue, dialogue, V2–V8 migration and final score')
+  console.log('PASS: touch, timer, paused routing, restore in motion, continuous delivery, rest, midnight, wallet, ledger, leaderboard, vehicle upgrade, battery swap, low battery stop, old saves, rest, menu, restart, full speed, accident, mandatory relay, hidden odds, fatigue, dialogue, V2–V9 migration and final score')
 }finally{
   await browser.close()
   server.close()

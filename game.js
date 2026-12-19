@@ -47,18 +47,18 @@ function createDispatch(rules,previous){
     ['外滩里 12 栋',3750,540,'guard'],['丽园公寓',1640,4630,'guard']
   ].map(([name,x,y,type])=>({name,node:near(x,y),type}))
   const types={office:'写字楼',guard:'小区门禁',stairs:'老式楼梯房',gate:'门口交付'}
-  const END=1440, DAYS=30, GOAL=100000 // money is held in tenths of a yuan
+  const END=1440, DAYS=30, GOAL=rules>=10?105000:100000 // money is held in tenths of a yuan
   // V7 counts minutes in a job, not time spent browsing or resting. Rewards are in tenths.
   const WORK_LIMIT=360,SPRINT=80,COMBO=70
   const offDuty=s=>rules>=7&&s.work>=WORK_LIMIT
   const canSprint=s=>s.sprintReady&&!s.tired&&s.stamina>400&&weather(s)!==1
   const bikes=[
     {name:'街巷单车',speed:16,range:0,price:0},
-    {name:'流光电驴',speed:22,range:18000,price:2800},
-    {name:'疾风轻骑',speed:28,range:25000,price:9800},
-    {name:'雷霆机车',speed:36,range:32000,price:22000}
+    {name:'台铃 · 城配版',speed:22,range:18000,price:2800},
+    {name:'雅迪 · 长续航版',speed:28,range:25000,price:9800},
+    {name:'九号 · 旗舰版',speed:36,range:32000,price:22000}
   ]
-  const ranks=[[0,'无名众包'],[500,'街区快手'],[2000,'夜行先锋'],[5000,'霓虹王牌'],[10000,'传奇单王']]
+  const ranks=[[0,'无名众包'],[500,'街区快手'],[2000,'夜行先锋'],[5000,'霓虹王牌'],[GOAL/10,'传奇单王']]
   const rank=money=>ranks.reduce((r,[v],i)=>money>=v*10?i:r,0)
   // Rates and effort multipliers are percentages. Dispatch times are local game minutes.
   const periods=[
@@ -585,6 +585,13 @@ function createDispatch(rules,previous){
     s.active=s.active.filter(a=>a!==o)
     if(rules<9&&!o.relay)assignRelay(s)
   }
+  function badReviewChance(s,type){
+    const base=issues[type][6]
+    if(rules<10)return base
+    // Match the one-decimal rating shown to the player. Cap the low-rating penalty.
+    const factor=Math.min(1.5,5.5-Number(rating(s)))
+    return Math.round(base*factor)
+  }
   function choose(s,quick){
     const {type,wait,canLeave}=s.event,info=issues[type]
     if(type==='relay'){
@@ -611,7 +618,7 @@ function createDispatch(rules,previous){
         s.plan.unshift(...s.plan.splice(alternative(s),1))
         begin(s)
       }else service(s,wait+1)
-    }else service(s,quick?info[5]:info[3],quick&&random(s,100)<info[6])
+    }else service(s,quick?info[5]:info[3],quick&&random(s,100)<badReviewChance(s,type))
     return true
   }
   function end(s){
@@ -763,7 +770,7 @@ function createDispatch(rules,previous){
     }
     return s
   }
-  return {rules,newCareer,create,act,preview,evaluate,shops,homes,issues,weather,rank,rating,ranks,types,replay,valid,sync,
+  return {rules,newCareer,create,act,preview,evaluate,shops,homes,issues,weather,rank,rating,badReviewChance,ranks,types,replay,valid,sync,
     accidents,fatalTitle,fatigueLevel,pickup,band,bands,period,periods,weekday,weekend,kinds,weight,streak,energized,stateName,restBenefits,
     following,speed,bikes,movingPath,END,DAYS,GOAL,WORK_LIMIT,offDuty,canSprint,boostPercent,SPRINT,COMBO,capacity,pct,fatigue,units,load,recover,waitRest,stations,stationsByTime,stationIn,canDepart}
 }
@@ -772,4 +779,5 @@ globalThis.DispatchV5=createDispatch(5)
 globalThis.DispatchV6=createDispatch(6,DispatchV5)
 globalThis.DispatchV7=createDispatch(7,DispatchV6)
 globalThis.DispatchV8=createDispatch(8,DispatchV7)
-globalThis.Game=createDispatch(9,DispatchV8)
+globalThis.DispatchV9=createDispatch(9,DispatchV8)
+globalThis.Game=createDispatch(10,DispatchV9)

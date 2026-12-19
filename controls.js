@@ -96,7 +96,7 @@ function result(){
   const end=game.day===Game.DAYS
   const goal=game.income>=Game.GOAL
   const topic=goal?'champion':h.length?'close':'idle'
-  const label=goal?'传奇单王 · 本月达标':'距万元还差 '+amount(Game.GOAL-game.income)
+  const label=goal?'传奇单王 · 本月达标':'距单王还差 '+amount(Game.GOAL-game.income)
   modal(end?'月末结算':'第 '+game.day+' 天 · 收工结算','<div class="result"><small>'+clock(game.time)+' 下线 · 今日收入</small><strong>'+amount(game.cash)+'</strong></div>'+
     radioLine('骑手群',RiderRadio.line(topic,game))+
     row('完成 / 准时',h.length+' 单 / '+h.filter(x=>!x.late).length+' 单')+row('配送里程',km(game.meters)+' km')+
@@ -111,10 +111,10 @@ function showProfile(){
   const days=Game.DAYS-game.day+1
   modal('骑手档案','<label>骑手昵称<input id="nickname" maxlength="12" autocomplete="off" value="'+esc(store.name)+'"></label>'+
     row('当前进度','第 '+game.month+' 月 · 第 '+game.day+' / 30 天')+
-    row('本月实收',amount(game.income)+' / ¥10,000')+workRow()+row('钱包余额',amount(game.wallet))+
+    row('本月实收',amount(game.income)+' / '+goalText)+workRow()+row('钱包余额',amount(game.wallet))+
     row('剩余日均目标',amount(Math.max(0,Math.ceil((Game.GOAL-game.income)/days))))+
     row('累计送达',list.reduce((n,r)=>n+r.count,0)+' 单')+row('单日最高',amount(Math.max(0,...list.map(r=>r.cash))))+
-    '<p>每月 30 天，收入满 ¥10,000 永久解锁传奇单王。买车只花钱包余额。送达和最高收入统计最近 200 个已结算班次，含旧版成绩。</p>'+
+    '<p>每月 30 天，收入满 '+goalText+' 永久解锁传奇单王。买车只花钱包余额。送达和最高收入统计最近 200 个已结算班次，含旧版成绩。</p>'+
     btn('rename','保存昵称','outline wide'))
 }
 function garage(){
@@ -125,8 +125,8 @@ function garage(){
     return '<div class="vehicle '+(now?'owned':'')+'"><span>'+icon('rider',26)+'<strong>'+v.name+'</strong><small>'+v.speed+' km/h'+(v.range?' · '+v.range/1000+' km':'')+'</small></span>'+
       btn('buy',text,'outline','data-id="'+i+'" '+(disabled?'disabled':''))+'</div>'
   }).join('')
-  modal('车库',radioLine('修车师傅',RiderRadio.line(game.bike?'motor':'garage',game,game.swaps.length))+row('钱包余额',amount(game.wallet))+row('本月收入',amount(game.income)+' / ¥10,000')+
-    '<div class="fleet">'+cards+'</div><p>购车附满电。电量跨日保留，可在地图上的绿色闪电站换电。步行和红灯不受车辆升级影响。</p>'+
+  modal('车库',radioLine('修车师傅',RiderRadio.line(game.bike?'motor':'garage',game,game.swaps.length))+row('钱包余额',amount(game.wallet))+row('本月收入',amount(game.income)+' / '+goalText)+
+    '<div class="fleet">'+cards+'</div><p>车型为游戏虚构，价格、车速和续航均为游戏数值。购车附满电。电量跨日保留，可在地图上的绿色闪电站换电。步行和红灯不受车辆升级影响。</p>'+
     (game.job?'<p class="yellow">完成当前站点并停靠后可以换车。</p>':'')+btn('close','返回地图','outline wide'))
 }
 function buyPrompt(id){
@@ -144,11 +144,11 @@ function leaderboard(){
   modal('单王排行榜','<div id="scores">'+table(store.scores)+'</div><p>本机榜仅保存在当前浏览器。按每天实收排名，同收入优先比较顾客评分、送达数。旧版班次标注「旧」。</p>')
 }
 function help(){
-  modal('骑手手册','<h3>01　30 天冲刺万元</h3><p>首日 08:00 开始，之后每天 00:00 至 24:00 自选时段。出发到本站处理完毕计入工时，等单和休息不计。累计 '+Game.WORK_LIMIT+' 分钟后平台停止派新单，已接单可继续送。周一开局，周末有高价限定单。点击时段查看行情。配送实收计入钱包和月收入。月入 ¥10,000 解锁传奇单王。月底仅重置月收入，车辆和余额保留。</p>'+
+  modal('骑手手册','<h3>01　30 天冲刺单王</h3><p>首日 08:00 开始，之后每天 00:00 至 24:00 自选时段。出发到本站处理完毕计入工时，等单和休息不计。累计 '+Game.WORK_LIMIT+' 分钟后平台停止派新单，已接单可继续送。周一开局，周末有高价限定单。点击时段查看行情。配送实收计入钱包和月收入。月入 '+goalText+' 解锁传奇单王。月底仅重置月收入，车辆和余额保留。</p>'+
     '<h3>02　控制时间</h3><p>现实 1 秒走游戏 1 分钟。点击下方倍速切换 1×、2×、4×、8×。随时点右上角暂停或按空格，停表后可以接单和排路线。开弹窗也会停表。停靠时点休息可以跳过时间，已接单的时限不会顺延。</p>'+
     '<h3>03　抢单与拼单</h3><p>大厅按时间派单，倒计时归零就会被其他骑手接走。点订单预览，再点查看详情。接单和配送不限数量，注意超时。在站点详情里可撤回尚未取餐且未前往取餐的订单。地图上的'+(document.documentElement.dataset.theme==='light'?'蓝':'黄')+'线去取餐，青线去送餐，红色路段拥堵。</p>'+
     '<h3>04　连续配送</h3><p>用箭头、地图站点或智能排序安排行程。出发后自动跑下一站。当前站锁定，后续可重排。点「下站停靠」可在处理完本站后停下。车库里能花钱升级。路况、雨天和步行街都会改变实际耗时。</p>'+
-    '<h3>05　口碑与收入</h3><p>每迟到 1 分钟扣 ¥1，最高扣骑手分成的 50%。迟到 6 分钟必得差评，差评另扣 ¥3，单笔实收最低为零。准时好评有机会拿到打赏。24:00 前未完成的订单不计收入。</p>'+
+    '<h3>05　口碑与收入</h3><p>每迟到 1 分钟扣 ¥1，最高扣骑手分成的 50%。快捷交付的差评率随当班评分变化，4.5 星为基准，5 星减半，4 星及以下增加一半。迟到至少 6 分钟必得差评，差评另扣 ¥3，单笔实收最低为零。准时好评有机会拿到打赏。24:00 前未完成的订单不计收入。</p>'+
     '<h3>06　体力与续航</h3><p>骑行、步行和交付消耗体力。体力不高于 40% 时，下一段速度降为八成。不高于 15% 时降至 55%。休息每分钟恢复 3 点，到店等餐每分钟恢复 1 点。体力和余电跨日保留。骑电动车也要休息。电量不足时点电量条选择换电站。离站太远就要推车，余额不足可先记账。</p>'+
     '<h3>07　分账和联单</h3><p>大厅和地图显示配送费原价，联单显示合计。接单后可在站点详情查看分账。平台收取约 60%，骑手拿 40%。同店同楼联单每多一份，总原价约增加 28%，一起取送、逐份结算。每多一份多花 1 分钟交付。负重和下雨会加剧体力与电量消耗。点击今日收入查看账单。</p>'+
     '<h3>08　疲劳度与全速</h3><p>体力消耗会累积疲劳度，连续接 4 单进入疲倦。休息 15 分钟解除，休息 30 分钟获得精力充沛。点地图上的疲劳度查看状态。全速让单车提速 30%，电动车提速 50%，体耗增加 25%，耗电增加 20%。</p>'+rewardGuide()+
@@ -161,7 +161,7 @@ function menu(){
   const caption=game.over?'返回结算':paused?'回到规划':'继续游戏'
   modal('游戏菜单','<div class="menuCover"><small>EDGE RIDER</small><strong>边缘<em>骑者</em></strong>'+
     '<span>第 '+game.month+' 月 · '+game.day+' 日　'+weekday(game)+' '+clock(game.time)+'</span></div>'+
-    row('本月实收',amount(game.income)+' / ¥10,000')+workRow()+
+    row('本月实收',amount(game.income)+' / '+goalText)+workRow()+
     radioLine('骑手群',RiderRadio.line('menu',game,game.history.length))+
     primary('close',caption,'play')+
     '<div class="menuGrid">'+btn('schedule',icon('clock',17)+'时段行情')+btn('condition',icon('heart',17)+'骑手状态')+
@@ -186,7 +186,7 @@ function welcome(){
   const resume=game.day!==1||game.month!==1||game.time>(game.start.time??0)||game.actions.length>0
   modal('<span>EDGE RIDER　/　上海</span>边缘骑者',
     '<section class="welcome"><label>欢迎，<input id="riderName" aria-label="骑手昵称" maxlength="12" autocomplete="off" value="'+esc(store.name)+'"></label>'+
-    '<p>你会是无名众包，<br>还是<b>传奇单王</b>？</p><span>每月挑战 ¥10,000 · 每天可安排 '+Game.WORK_LIMIT/60+' 小时配送</span>'+
+    '<p>你会是无名众包，<br>还是<b>传奇单王</b>？</p><span>每月挑战 '+goalText+' · 每天可安排 '+Game.WORK_LIMIT/60+' 小时配送</span>'+
     btn('begin',(resume?'继续挑战':'开始挑战')+icon('chevron',22),'primary','autofocus')+'</section>',true)
 }
 function restart(){

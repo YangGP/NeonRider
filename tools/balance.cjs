@@ -1,6 +1,6 @@
 // Run e.g. node tools/balance.cjs 10 8 first price plan boost
 // Seed pairs share their daily starting RNG, not the outcomes after diverging actions.
-require('../server.cjs')
+for(const file of ['assets/city','routing','legacy','night','day','game'])require('../'+file+'.js')
 const {Game}=globalThis
 const [count='10',hours='8',...strategies]=process.argv.slice(2)
 const offset=Number(process.env.BALANCE_OFFSET||0)
@@ -11,8 +11,8 @@ const gross=o=>o.gross*o.units
 
 function select(s,strategy,end){
   let best
-  const combine=['pair','expert','rescue'].includes(strategy)
-  const sprint=['boost','expert','rescue'].includes(strategy)
+  const combine=['pair','expert','rated','rescue'].includes(strategy)
+  const sprint=['boost','expert','rated','rescue'].includes(strategy)
   for(const o of s.offers){
     let v=Game.preview({...s,boost:false},o),boost=false
     if(sprint&&!s.tired&&Game.streak(s)<3&&s.stamina>500&&Game.weather(s)!==1){
@@ -51,7 +51,7 @@ function month(run,strategy){
   let start,income=0,reached=0,orders=0,units=0,late=0,boosted=0,accidents=0,minutes=0,work=0,sprint=0,combo=0,relays=0
   for(let day=1;day<=Game.DAYS;day++){
     const seed=Math.imul(run*Game.DAYS+day,0x9e3779b1)>>>0
-    const s=Game.create(seed,start)
+    const s=start?Game.create(seed,start):Game.newCareer(seed)
     function act(type,arg){
       if(!Game.act(s,type,arg))throw Error([seed,s.time,type,arg].join(' '))
     }
@@ -59,7 +59,12 @@ function month(run,strategy){
       if(s.time<begin)act('rest',begin-s.time)
       const at=s.time
       while(!s.over){
-        if(s.event){act('choose',strategy==='rescue'&&s.event.type==='accident'?1:0);continue}
+        if(s.event){
+          const type=s.event.type
+          const quick=strategy==='rated'&&['guard','office','gate','stairs'].includes(type)&&Game.badReviewChance(s,type)<=30
+          act('choose',quick||strategy==='rescue'&&type==='accident'?1:0)
+          continue
+        }
         if(s.job){act('tick',s.job.left);continue}
         if(s.plan.length){
           if(!Game.canDepart(s))act('station',Game.stationsByTime(s)[0].index)
@@ -106,7 +111,7 @@ function month(run,strategy){
   return {income,reached,orders,units,late,boosted,accidents,minutes,work,sprint,combo,relays}
 }
 for(const strategy of strategies.length?strategies:['first','normal','price','plan','boost','pair','expert']){
-  if(!['first','normal','price','plan','boost','pair','expert','always','rescue'].includes(strategy))throw Error(strategy)
+  if(!['first','normal','price','plan','boost','pair','expert','rated','always','rescue'].includes(strategy))throw Error(strategy)
   const runs=Array.from({length:Number(count)},(_,i)=>month(i+offset,strategy))
   const mean=k=>runs.reduce((sum,r)=>sum+r[k],0)/runs.length
   const wins=runs.filter(r=>r.reached)

@@ -27,23 +27,22 @@ function load(){
       const old=previous.some(prefix=>k.startsWith(prefix))
       if(old&&data.version===2){
         data.version=3;data.legacy=data.actions;data.actions=[]
-        data.prior=(data.prior||[]).map(r=>({...r,legacy:r.actions,actions:[]}))
       }
       if(old&&data.version===3){
         data.version=4
         data.legacy={actions:data.actions,legacy:data.legacy}
         data.actions=[]
-        data.prior=(data.prior||[]).map(r=>({...r,version:3}))
       }
       while(old&&Number.isInteger(data.version)&&data.version>=4&&data.version<Game.rules){
-        const version=data.version++
+        data.version++
         data.legacy={actions:data.actions,legacy:data.legacy}
         data.actions=[]
-        data.prior=(data.prior||[]).map(r=>({...r,version:r.version??version}))
       }
       if(data.version!==Game.rules){saving=false;break}
       const s=Game.replay(data.seed,data.actions,data.start,data.legacy)
       if(!Array.isArray(data.scores)||typeof data.name!=='string'||!Game.bikes[s.bike])continue
+      delete data.prior
+      delete data.proof
       store=data;game=s;paused=!!data.paused||!!s.job||!!s.active.length
       if(old)setTimeout(()=>toast('进度已接续 · 点击疲劳度查看骑手状态'),250)
       else if(k!==key)setTimeout(()=>toast('上次存档异常，已恢复备份'),250)
@@ -54,7 +53,7 @@ function load(){
     let old
     try{old=JSON.parse(localStorage.getItem('neon-rider.v1'))}catch{}
     store={version:Game.rules,name:old?.name||'骑手 '+Math.floor(1000+Math.random()*9000),
-      scores:Array.isArray(old?.scores)?old.scores:[],sound:old?.sound??true,speed:1,prior:[]}
+      scores:Array.isArray(old?.scores)?old.scores:[],sound:old?.sound??true,speed:1}
     game=Game.create()
   }
   selected=store.selected;tab=game.plan.length?'plan':'offers'

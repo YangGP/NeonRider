@@ -1,10 +1,7 @@
 import {chromium} from 'playwright-core'
 import {createServer} from '../server.cjs'
 import {strict as assert} from 'node:assert'
-import {mkdtempSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
-const server=createServer(mkdtempSync(join(tmpdir(),'rider-ui-')))
+const server=createServer()
 await new Promise(r=>server.listen(0,'127.0.0.1',r))
 const url='http://127.0.0.1:'+server.address().port
 const browser=await chromium.launch({channel:'msedge',headless:true})
@@ -12,6 +9,7 @@ try{
   const errors=[]
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   page.setDefaultTimeout(4500)
+  page.on('request',r=>{if(r.url().endsWith('/api/scores'))errors.push(r.url())})
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   await page.addInitScript(()=>{
@@ -178,8 +176,8 @@ try{
   await desktop.keyboard.press('Enter')
   assert.equal(await desktop.evaluate(()=>store.name),'夜班骑手')
   await desktop.click('nav .board')
-  await desktop.click('[data-action="shared"]')
-  await desktop.getByText('手机骑手').waitFor({timeout:5000})
+  assert.equal(await desktop.locator('[data-action="shared"]').count(),0)
+  assert.match(await desktop.innerText('#scores'),/暂无成绩/)
   await desktop.keyboard.press('Escape')
   await desktop.click('.order[data-id="1"]')
   await desktop.click('[data-action="take"]')
@@ -425,12 +423,7 @@ try{
     togglePause(true)
     if(last[0]!=='tick'||last[1]!==game.job?.left)throw Error('Expected a final travel leg')
   })
-  const [verified]=await Promise.all([
-    page.waitForResponse(r=>r.url().endsWith('/api/scores')&&r.request().method()==='POST'),
-    page.evaluate(()=>act('tick',game.job.left))
-  ])
-  assert.equal(verified.status(),200)
-  assert.equal((await verified.json()).proof,null)
+  await page.evaluate(()=>act('tick',game.job.left))
   await page.reload()
   await shot('ending')
   assert.match(await page.innerText('dialog'),/夜之城没有活着的传奇/)

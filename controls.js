@@ -1,24 +1,10 @@
 'use strict'
-const online=['http:','https:'].includes(location.protocol)&&!location.hostname.endsWith('.github.io')
 function record(){
   const score={rules:game.legacy?Game.rules-1:Game.rules,terminal:!!game.fatal,seed:game.seed,name:store.name,cash:game.cash,count:game.history.length,rating:Game.rating(game),
     date:Date.now(),month:game.month,day:game.day,income:game.income}
   if(store.scores.some(s=>s.seed===score.seed))return
   store.scores.unshift(score)
   store.scores.length=Math.min(200,store.scores.length)
-  if(!online)return
-  // Offline days remain in the journal until a verified checkpoint comes back.
-  store.prior.push({version:Game.rules,seed:game.seed,actions:game.actions,legacy:game.legacy})
-  const days=store.prior.slice()
-  fetch('/api/scores',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({version:Game.rules,name:score.name,proof:store.proof,days})})
-    .then(r=>{if(!r.ok)throw Error('Offline');return r.json()})
-    .then(({proof})=>{
-      if(proof&&store.prior[0]===days[0]){
-        store.proof=proof;store.prior.splice(0,days.length);save()
-      }
-    })
-    .catch(()=>{const el=$('#saveNotice');if(el)el.textContent='共享榜暂不可用，成绩已保留在本机'})
 }
 function total(key){return game.history.reduce((n,o)=>n+(o[key]??0),0)}
 function expenses(){return game.swaps.reduce((n,v)=>n+v.cost,0)}
@@ -129,7 +115,7 @@ function showProfile(){
     row('剩余日均目标',amount(Math.max(0,Math.ceil((Game.GOAL-game.income)/days))))+
     row('累计送达',list.reduce((n,r)=>n+r.count,0)+' 单')+row('单日最高',amount(Math.max(0,...list.map(r=>r.cash))))+
     '<p>每月 30 天，收入满 ¥10,000 永久解锁传奇单王。买车只花钱包余额。送达和最高收入统计最近 200 个已结算班次，含旧版成绩。</p>'+
-    (online?'<p>本站榜会展示有送达记录的班次和骑手昵称。</p>':'')+btn('rename','保存昵称','outline wide'))
+    btn('rename','保存昵称','outline wide'))
 }
 function garage(){
   const cards=Game.bikes.map((v,i)=>{
@@ -154,16 +140,8 @@ function table(list){
   return '<div class="table"><div><small>排名</small><small>骑手</small><small>送达</small><small>评分</small><small>收入</small></div>'+
     list.slice().sort((a,b)=>b.cash-a.cash||b.rating-a.rating||b.count-a.count).slice(0,30).map((s,i)=>'<div class="'+(s.seed===game.seed?'own':'')+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(s.name)+(s.terminal?' †':'')+(s.rules===Game.rules?'':' · 旧')+'</span><span>'+Number(s.count)+'</span><span>'+Number(s.rating).toFixed(1)+'</span><b>'+amount(s.cash)+'</b></div>').join('')+'</div>'
 }
-async function leaderboard(shared=false){
-  modal('单王排行榜','<div class="pair">'+btn('local','本机榜','outline '+(!shared?'cyan':''))+(online?btn('shared','本站榜','outline '+(shared?'cyan':'')):'')+'</div><div id="scores">'+(shared?'<p>读取成绩中…</p>':table(store.scores))+'</div><p>按每天实收排名，同收入优先比较顾客评分。旧版班次保留并标注。</p>')
-  if(shared){
-    const el=$('#scores')
-    try{
-      const r=await fetch('/api/scores',{cache:'no-store'})
-      if(!r.ok)throw Error()
-      el.innerHTML=table(await r.json())
-    }catch{el.innerHTML='<p>本站排行榜暂不可用，仍可查看本机成绩。</p>'}
-  }
+function leaderboard(){
+  modal('单王排行榜','<div id="scores">'+table(store.scores)+'</div><p>本机榜仅保存在当前浏览器。按每天实收排名，同收入优先比较顾客评分、送达数。旧版班次标注「旧」。</p>')
 }
 function help(){
   modal('骑手手册','<h3>01　30 天冲刺万元</h3><p>每天 00:00 至 24:00 自选时段。出发到本站处理完毕计入工时，等单和休息不计。累计 '+Game.WORK_LIMIT+' 分钟后平台停止派新单，已接单可继续送。周一开局，周末有高价限定单。点击时段查看行情。配送实收计入钱包和月收入。月入 ¥10,000 解锁传奇单王。月底仅重置月收入，车辆和余额保留。</p>'+
@@ -209,8 +187,7 @@ function welcome(){
     btn('begin',(resume?'继续挑战':'开始挑战')+icon('chevron',22),'primary','autofocus')+'</section>',true)
 }
 function restart(){
-  // Isolate the new career from the old signed checkpoint. Preserve local records.
-  store={version:Game.rules,name:store.name,scores:store.scores,sound:store.sound,speed:store.speed,prior:[]}
+  store={version:Game.rules,name:store.name,scores:store.scores,sound:store.sound,speed:store.speed}
   launch()
   welcome()
 }
@@ -312,7 +289,7 @@ const commands={
   ledger,stations:()=>showStations(),stationInfo:b=>showStations(+b.dataset.id),
   station(b){closeModal();act('station',+b.dataset.id)},
   removeStation(){closeModal();act('removeStation')},
-  board:()=>leaderboard(),shared:()=>leaderboard(true),local:()=>leaderboard(),
+  board:leaderboard,
   pause:()=>togglePause(),help,profile:showProfile,confirm:endPrompt,
   garage,buy:b=>buyPrompt(+b.dataset.id),
   purchase(b){closeModal();act('buy',+b.dataset.id)},

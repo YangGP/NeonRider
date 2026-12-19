@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f16">
+<title>边缘骑者 · EDGE RIDER</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffe920' d='M12 2h10l-8 8h8L4 23l6-10H3z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./interface.css">
+</head>
+<body>
+<header>
+  <div id="brand"><i data-icon="logo"></i><div><strong>边缘<em>骑者</em></strong><small>EDGE RIDER</small></div></div>
+  <section class="stats" aria-label="本班数据">
+    <div class="stat"><i data-icon="clock"></i><div><small id="date"></small><b id="time"></b><span class="end"> / 24:00</span></div></div>
+    <button class="stat ledgerBtn" data-action="ledger" aria-label="今日账单"><i data-icon="wallet"></i><span><small>今日收入 <i data-icon="chevron"></i></small><b id="cash"></b></span></button>
+    <div class="stat"><i data-icon="bag"></i><div><small>已送达</small><b id="count"></b><span> 单</span></div></div>
+    <div class="stat"><i data-icon="star"></i><div><small>顾客评分</small><b id="rating"></b></div></div>
+  </section>
+  <nav>
+    <button data-action="board" aria-label="排行榜" class="board"><i data-icon="trophy"></i><span>排行榜</span></button>
+    <button data-action="menu" aria-label="游戏菜单" title="游戏菜单" class="menuBtn"><i data-icon="menu"></i><span>菜单</span></button>
+    <button data-action="sound" aria-label="切换声音" id="sound"></button>
+    <button data-action="pause" id="pause" aria-label="暂停规划"><i data-icon="pause"></i></button>
+  </nav>
+</header>
+<main>
+  <section id="map" aria-label="上海中心城区配送地图">
+    <canvas id="city"></canvas>
+    <canvas id="fx"></canvas>
+    <div id="markers"></div>
+    <div class="hud location"><i data-icon="pin"></i><strong>上海 · 市中心</strong><span id="weather"></span></div>
+    <button class="hud garage" data-action="garage" aria-label="车库与钱包" id="garage"></button>
+    <div class="hud shiftHUD">
+      <button data-action="schedule" id="period" aria-label="时段与周末行情"></button>
+      <button data-action="condition" id="condition" aria-label="骑手疲劳度"></button>
+      <button data-action="boost" id="boost" aria-pressed="false" aria-label="切换全速骑行"></button>
+      <button id="expand" data-action="expand" title="展开地图" aria-label="展开地图" aria-pressed="false"><i data-icon="expand"></i></button>
+    </div>
+    <div class="hud" id="status"></div>
+    <div class="hud compass"><b>N</b><svg viewBox="0 0 28 30" width="24" height="26"><path d="M14 1 25 28 14 21 3 28Z" fill="#e9f4ff"/><path d="M14 1v20L3 28Z" fill="#758697"/></svg></div>
+    <div class="hud tools">
+      <button data-action="traffic" title="显示或隐藏拥堵路段" aria-label="显示或隐藏拥堵路段" aria-pressed="true"><i data-icon="layers"></i></button>
+      <button data-action="plus" title="放大地图" aria-label="放大地图"><i data-icon="add"></i></button>
+      <button data-action="minus" title="缩小地图" aria-label="缩小地图"><i data-icon="minus"></i></button>
+      <button data-action="focus" title="回到路线" aria-label="回到路线"><i data-icon="target"></i></button>
+    </div>
+    <div class="hud" id="summary"></div>
+    <div class="credit"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
+    <div id="toast" role="status"></div>
+  </section>
+  <aside>
+    <button class="banner" data-action="profile" aria-label="骑手档案">
+      <span id="identity"></span>
+      <strong id="rank"></strong>
+      <div id="level"></div>
+    </button>
+    <div class="tabs">
+      <button data-action="offers" id="offers">接单大厅 <b>0</b></button>
+      <button data-action="plan" id="plan">配送中 <b></b></button>
+    </div>
+    <section class="meters">
+      <button id="energy" data-action="rest" aria-label="体力与休息"></button>
+      <button id="power" data-action="stations" aria-label="电量与换电站"></button>
+    </section>
+    <section id="items"></section>
+    <section id="commands"></section>
+  </aside>
+</main>
+<dialog id="dialog"></dialog>
+<script src="./assets/city.js"></script>
+<script src="./routing.js"></script>
+<script src="./legacy.js"></script>
+<script src="./night.js"></script>
+<script src="./day.js"></script>
+<script src="./game.js"></script>
+<script src="./icons.js"></script>
+<script src="./map.js"></script>
+<script src="./banter.js"></script>
+<script src="./app.js"></script>
+<script src="./controls.js"></script>
+</body>
+</html>

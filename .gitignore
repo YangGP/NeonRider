@@ -1,0 +1,6 @@
+node_modules/
+tools/tiles/
+data/
+tests/*.png
+*.log
+*.zip

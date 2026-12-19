@@ -118,7 +118,7 @@ globalThis.RiderRadio=(()=>{
   function incident(s,o){
     const {type}=s.event
     const period=Game.period(s).name
-    let [title,desc,one,dt,two,fast]=Game.issues[type]
+    let [title,desc,one,dt,two,fast,baseReviewRate]=Game.issues[type]
     let dialogue=line(type,s,s.history.length)
     if(type==='office'){
       [title,desc]=office[period]
@@ -132,7 +132,7 @@ globalThis.RiderRadio=(()=>{
     }else if(night(period)&&nightDelivery[type]){
       desc=nightDelivery[type]
     }
-    return {period,title,desc,one,dt,two,fast,dialogue}
+    return {period,title,desc,one,dt,two,fast,baseReviewRate,dialogue}
   }
   return {line,note,incident}
 })()

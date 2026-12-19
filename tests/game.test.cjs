@@ -785,13 +785,21 @@ test('new careers open at breakfast and replay without shifting midnight saves',
 
 test('quick handoffs use the displayed rating, bounded at both ends',()=>{
   const s=Game.newCareer(3)
-  assert.equal(Game.badReviewChance(s,'stairs'),20)
+  assert.equal(Game.badReviewChance(s,'stairs'),32)
+  assert.equal(DispatchV10.badReviewChance(s,'stairs'),20)
   assert.equal(DispatchV9.badReviewChance(s,'stairs'),40)
+  s.history=[{late:1},...Array(8).fill({})]
+  assert.equal(Game.rating(s),'4.8')
+  assert.equal(Game.badReviewChance(s,'stairs'),35)
   s.history=[{late:1},{},{}]
   assert.equal(Game.rating(s),'4.5')
   assert.equal(Game.badReviewChance(s,'stairs'),40)
+  s.history=[{bad:true},{},{},{}]
+  assert.equal(Game.rating(s),'4.2')
+  assert.equal(Game.badReviewChance(s,'stairs'),45)
   s.history=[{bad:true}]
-  assert.equal(Game.badReviewChance(s,'stairs'),60)
+  assert.equal(Game.badReviewChance(s,'stairs'),48)
+  assert.equal(DispatchV10.badReviewChance(s,'stairs'),60)
   assert.equal(Game.badReviewChance(s,'wait'),0)
   // Identical random roll and delivery choice, different reputation.
   for(const low of [false,true]){
@@ -799,11 +807,26 @@ test('quick handoffs use the displayed rating, bounded at both ends',()=>{
     action(state,'take',1)
     state.plan.shift()
     state.event={type:'stairs'}
-    state.rng=0 // first roll is 23
+    state.rng=400 // first roll is 39
     if(low)state.history=[{bad:true}]
     action(state,'choose',1)
     assert.equal(state.job.bad,low)
   }
+})
+test('V10 completed quick choices replay under old rules, pending choices use new odds',()=>{
+  const start=DispatchV10.newCareer(3).start
+  const arrival=[['take',1],['ride'],['tick',18]]
+  const done=[...arrival,['choose',1],['tick',1]]
+  const old=DispatchV10.replay(3,done,start)
+  assert.equal(old.history[0].bad,false)
+  const migrated=Game.replay(3,[],start,legacyFrom(10,done))
+  assert.deepEqual(migrated.history,old.history)
+  const pending=Game.replay(3,[],start,legacyFrom(10,arrival))
+  assert.equal(pending.event.type,'office')
+  action(pending,'choose',1)
+  action(pending,'tick',1)
+  assert.equal(pending.history[0].bad,true)
+  assert.deepEqual(Game.replay(3,pending.actions,start,pending.legacy),pending)
 })
 test('V9 keeps earned titles and completed delivery decisions during migration',()=>{
   const start={...DispatchV9.newCareer(3).start,income:99999}

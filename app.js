@@ -16,7 +16,7 @@ const distance=m=>m<1000?Math.round(m)+' 米':km(m)+' km'
 const km=m=>(m/1000).toFixed(1)
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const dlg=$('#dialog')
-const key='edge-rider.v'+Game.rules,previous=['edge-rider.v9','edge-rider.v8','edge-rider.v7','edge-rider.v6','edge-rider.v5','edge-rider.v4','neon-rider.v3','neon-rider.v2']
+const key='edge-rider.v'+Game.rules,previous=['edge-rider.v10','edge-rider.v9','edge-rider.v8','edge-rider.v7','edge-rider.v6','edge-rider.v5','edge-rider.v4','neon-rider.v3','neon-rider.v2']
 let store,game,tab,selected,saving=true,toastTimer,audioCtx
 let paused=false,elapsed=0,lastTick=performance.now(),switchedAt=-Infinity
 const frozen=()=>paused||dlg.open||document.hidden||game.over||!!game.event
@@ -445,11 +445,11 @@ function incident(){
     return
   }
   const o=game.active.find(a=>a.id===game.plan[0].id)
-  const {period,title,desc,one,dt,two,fast,dialogue}=RiderRadio.incident(game,o)
+  const {period,title,desc,one,dt,two,fast,baseReviewRate,dialogue}=RiderRadio.incident(game,o)
   const extra=type==='wait'?0:o.units-1
   const choice=(id,label,sub)=>btn('choose','<strong>'+label+'</strong><small>'+sub+'</small>','choice','data-id="'+id+'"')
   const tooLate=minutes=>game.time+minutes+extra-o.deadline>=6
-  const review=type==='wait'?'':tooLate(fast)?'超时必差评':'差评 '+Game.badReviewChance(game,type)+'%'
+  const review=type==='wait'?'':tooLate(fast)?'超时必差评':'理论差评率 '+baseReviewRate+'%'
   const alt=type==='wait'?(canLeave?choice(1,two,'稍后回来取单'):''):choice(1,two,'+'+(fast+extra)+' 分钟 · '+review)
   const gain=wait?percent(Game.waitRest(game.stamina,wait))-percent(game.stamina):0
   const benefit=gain?' · 体力 +'+gain+'%':' · 含取件时间'

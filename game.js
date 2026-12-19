@@ -589,7 +589,10 @@ function createDispatch(rules,previous){
     const base=issues[type][6]
     if(rules<10)return base
     // Match the one-decimal rating shown to the player. Cap the low-rating penalty.
-    const factor=Math.min(1.5,5.5-Number(rating(s)))
+    const stars=Number(rating(s))
+    if(rules===10)return Math.round(base*Math.min(1.5,5.5-stars))
+    // Each 0.1 star away from 4.5 changes the base chance by 4%, up to 20%.
+    const factor=1+(4.5-Math.max(4,stars))*0.4
     return Math.round(base*factor)
   }
   function choose(s,quick){
@@ -780,4 +783,5 @@ globalThis.DispatchV6=createDispatch(6,DispatchV5)
 globalThis.DispatchV7=createDispatch(7,DispatchV6)
 globalThis.DispatchV8=createDispatch(8,DispatchV7)
 globalThis.DispatchV9=createDispatch(9,DispatchV8)
-globalThis.Game=createDispatch(10,DispatchV9)
+globalThis.DispatchV10=createDispatch(10,DispatchV9)
+globalThis.Game=createDispatch(11,DispatchV10)

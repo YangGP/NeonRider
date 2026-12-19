@@ -175,6 +175,10 @@ function createDispatch(rules,previous){
     s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0
     return Math.floor(s.rng/4294967296*max)
   }
+  // Store the opening minute in start so older midnight replays keep their timing.
+  function newCareer(seed){
+    return create(seed,{month:1,day:1,time:480,income:0,wallet:0,bike:0,champion:false})
+  }
   function create(seed=Date.now()>>>0,start={month:1,day:1,income:0,wallet:0,bike:0,champion:false}){
     const s={seed,rng:seed,time:0,pos:near(420,2700),seq:0,offers:[],active:[],plan:[],mode:'fast',
       cash:0,history:[],meters:0,event:null,over:false,actions:[],job:null,auto:false,
@@ -186,12 +190,13 @@ function createDispatch(rules,previous){
     s.rain=420+random(s,270)
     sync(s)
     if(s.day===1&&s.month===1){
-      add(s,0,0,158,35,6,'夜宵',22+random(s,8),1,'夜宵')
+      const meal=s.time===480?'早餐':'夜宵'
+      add(s,0,0,158,35,6,meal,22+random(s,8),1,meal)
       add(s,15,1,175,28,7,'药品',15+random(s,8),1,'药品')
-      add(s,26,18,93,16,2,'近单',14+random(s,6),1,'夜宵')
+      add(s,26,18,93,16,2,'近单',14+random(s,6),1,meal)
       s.offers.unshift(s.offers.pop())
     }else for(let i=0;i<3;i++)spawn(s)
-    s.next=period(s).gap
+    s.next=s.time+period(s).gap
     return s
   }
   function following(s){
@@ -758,7 +763,7 @@ function createDispatch(rules,previous){
     }
     return s
   }
-  return {rules,create,act,preview,evaluate,shops,homes,issues,weather,rank,rating,ranks,types,replay,valid,sync,
+  return {rules,newCareer,create,act,preview,evaluate,shops,homes,issues,weather,rank,rating,ranks,types,replay,valid,sync,
     accidents,fatalTitle,fatigueLevel,pickup,band,bands,period,periods,weekday,weekend,kinds,weight,streak,energized,stateName,restBenefits,
     following,speed,bikes,movingPath,END,DAYS,GOAL,WORK_LIMIT,offDuty,canSprint,boostPercent,SPRINT,COMBO,capacity,pct,fatigue,units,load,recover,waitRest,stations,stationsByTime,stationIn,canDepart}
 }

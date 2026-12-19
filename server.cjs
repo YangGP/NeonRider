@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const zlib = require('node:zlib')
 const publicFiles = new Set([
-  'index.html','style.css','interface.css','app.js','banter.js','controls.js','legacy.js','night.js','day.js','game.js','routing.js','map.js','icons.js',
+  'index.html','style.css','interface.css','light.css','app.js','banter.js','controls.js','legacy.js','night.js','day.js','game.js','routing.js','map.js','icons.js',
   'assets/city.js','assets/rider.png','assets/bold.woff2','assets/number.woff2','assets/Noto-LICENSE.txt','assets/Saira-LICENSE.txt'
 ])
 const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.woff2':'font/woff2','.txt':'text/plain'}

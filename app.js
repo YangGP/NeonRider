@@ -54,7 +54,7 @@ function load(){
     try{old=JSON.parse(localStorage.getItem('neon-rider.v1'))}catch{}
     store={version:Game.rules,name:old?.name||'骑手 '+Math.floor(1000+Math.random()*9000),
       scores:Array.isArray(old?.scores)?old.scores:[],sound:old?.sound??true,speed:1}
-    game=Game.create()
+    game=Game.newCareer()
   }
   selected=store.selected;tab=game.plan.length?'plan':'offers'
 }
@@ -245,6 +245,7 @@ function shiftHUD(s){
   patch(boost,icon('fast',17)+'<strong>'+(s.boost?'全速中':'全速')+'</strong>')
 }
 function render(center=false,redraw=true){
+  if(applyTheme(game.time))redraw=true
   shiftHUD(game)
   const s=game
   const rank=Game.rank(s.income)

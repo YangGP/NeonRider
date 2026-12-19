@@ -144,9 +144,9 @@ function leaderboard(){
   modal('单王排行榜','<div id="scores">'+table(store.scores)+'</div><p>本机榜仅保存在当前浏览器。按每天实收排名，同收入优先比较顾客评分、送达数。旧版班次标注「旧」。</p>')
 }
 function help(){
-  modal('骑手手册','<h3>01　30 天冲刺万元</h3><p>每天 00:00 至 24:00 自选时段。出发到本站处理完毕计入工时，等单和休息不计。累计 '+Game.WORK_LIMIT+' 分钟后平台停止派新单，已接单可继续送。周一开局，周末有高价限定单。点击时段查看行情。配送实收计入钱包和月收入。月入 ¥10,000 解锁传奇单王。月底仅重置月收入，车辆和余额保留。</p>'+
+  modal('骑手手册','<h3>01　30 天冲刺万元</h3><p>首日 08:00 开始，之后每天 00:00 至 24:00 自选时段。出发到本站处理完毕计入工时，等单和休息不计。累计 '+Game.WORK_LIMIT+' 分钟后平台停止派新单，已接单可继续送。周一开局，周末有高价限定单。点击时段查看行情。配送实收计入钱包和月收入。月入 ¥10,000 解锁传奇单王。月底仅重置月收入，车辆和余额保留。</p>'+
     '<h3>02　控制时间</h3><p>现实 1 秒走游戏 1 分钟。点击下方倍速切换 1×、2×、4×、8×。随时点右上角暂停或按空格，停表后可以接单和排路线。开弹窗也会停表。停靠时点休息可以跳过时间，已接单的时限不会顺延。</p>'+
-    '<h3>03　抢单与拼单</h3><p>大厅按时间派单，倒计时归零就会被其他骑手接走。点订单预览，再点查看详情。接单和配送不限数量，注意超时。在站点详情里可撤回尚未取餐且未前往取餐的订单。地图上的黄线去取餐，青线去送餐，红色路段拥堵。</p>'+
+    '<h3>03　抢单与拼单</h3><p>大厅按时间派单，倒计时归零就会被其他骑手接走。点订单预览，再点查看详情。接单和配送不限数量，注意超时。在站点详情里可撤回尚未取餐且未前往取餐的订单。地图上的'+(document.documentElement.dataset.theme==='light'?'蓝':'黄')+'线去取餐，青线去送餐，红色路段拥堵。</p>'+
     '<h3>04　连续配送</h3><p>用箭头、地图站点或智能排序安排行程。出发后自动跑下一站。当前站锁定，后续可重排。点「下站停靠」可在处理完本站后停下。车库里能花钱升级。路况、雨天和步行街都会改变实际耗时。</p>'+
     '<h3>05　口碑与收入</h3><p>每迟到 1 分钟扣 ¥1，最高扣骑手分成的 50%。迟到 6 分钟必得差评，差评另扣 ¥3，单笔实收最低为零。准时好评有机会拿到打赏。24:00 前未完成的订单不计收入。</p>'+
     '<h3>06　体力与续航</h3><p>骑行、步行和交付消耗体力。体力不高于 40% 时，下一段速度降为八成。不高于 15% 时降至 55%。休息每分钟恢复 3 点，到店等餐每分钟恢复 1 点。体力和余电跨日保留。骑电动车也要休息。电量不足时点电量条选择换电站。离站太远就要推车，余额不足可先记账。</p>'+
@@ -166,21 +166,24 @@ function menu(){
     primary('close',caption,'play')+
     '<div class="menuGrid">'+btn('schedule',icon('clock',17)+'时段行情')+btn('condition',icon('heart',17)+'骑手状态')+
     btn('help',icon('help',17)+'玩法说明')+btn('board',icon('trophy',17)+'排行榜')+'</div>'+
+    '<fieldset class="themeOptions"><legend>界面主题 · 自动模式在游戏时间 06:00–18:00 使用浅色</legend>'+
+    [['auto','自动'],['light','始终浅色'],['dark','始终深色']].map(([mode,label])=>
+      btn('theme',label,'outline','data-mode="'+mode+'" aria-pressed="'+(mode===themeMode)+'"')).join('')+'</fieldset>'+
     btn('restartPrompt',icon('restart',17)+'重新开始游戏','outline wide restart'))
 }
 function restartPrompt(){
-  modal('重新开始游戏？','<p>从第 1 月第 1 天 00:00 重新出发。当前订单、钱包、车辆、称号和本月进度会重置。昵称、设置和已结算的排行榜成绩会保留。</p>'+
+  modal('重新开始游戏？','<p>从第 1 月第 1 天 08:00 重新出发。当前订单、钱包、车辆、称号和本月进度会重置。昵称、设置和已结算的排行榜成绩会保留。</p>'+
     '<div class="pair">'+btn('menu','返回菜单')+btn('restart','确认重开','outline yellow')+'</div>')
 }
 function launch(start){
   closeModal()
   if($('main').classList.contains('expanded'))expandMap()
-  game=Game.create(Date.now()>>>0,start)
+  game=start?Game.create(Date.now()>>>0,start):Game.newCareer()
   elapsed=0;paused=false;tab='offers';selected=game.offers[0]?.id;lastTick=performance.now();switchedAt=-Infinity
   save();render(true);$('#items').scrollTop=0
 }
 function welcome(){
-  const resume=game.day!==1||game.month!==1||game.time>0||game.actions.length>0
+  const resume=game.day!==1||game.month!==1||game.time>(game.start.time??0)||game.actions.length>0
   modal('<span>EDGE RIDER　/　上海</span>边缘骑者',
     '<section class="welcome"><label>欢迎，<input id="riderName" aria-label="骑手昵称" maxlength="12" autocomplete="off" value="'+esc(store.name)+'"></label>'+
     '<p>你会是无名众包，<br>还是<b>传奇单王</b>？</p><span>每月挑战 ¥10,000 · 每天可安排 '+Game.WORK_LIMIT/60+' 小时配送</span>'+
@@ -308,6 +311,13 @@ const commands={
     const name=$('#nickname').value.trim()
     if(!name){$('#nickname').focus();return}
     store.name=name;save();closeModal();render()
+  },
+  theme(b){
+    themeMode=b.dataset.mode
+    try{localStorage.setItem('edge-rider.theme',themeMode)}catch{}
+    if(applyTheme(game.time))map.paint()
+    for(const option of dlg.querySelectorAll('[data-action="theme"]'))
+      option.setAttribute('aria-pressed',option===b)
   },
   sound(){store.sound=!store.sound;save();render()},
   close:dismiss,

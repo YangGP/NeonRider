@@ -1,6 +1,7 @@
 // Cartography and game overlays share one projection. A cached canvas keeps
 // the city still while the traffic and courier are animated independently.
 function makeMap(root,onPin){
+  const light=()=>document.documentElement.dataset.theme==='light'
   const canvas=root.querySelector('#city'),fx=root.querySelector('#fx')
   const markers=root.querySelector('#markers')
   let w,h,z=1,cx=2190,cy=1680,scale,ratio,model,detail=true,drag=null,journey=null
@@ -202,7 +203,8 @@ function makeMap(root,onPin){
     const blocks=[]
     if(detail)for(const jam of Roads.traffic){
       const {p,at}=geometry(jam)
-      ink(p,'#cc2349',5.5,9);ink(p,'#ff5368',2.8)
+      if(light())ink(p,'#bd6570',3)
+      else{ink(p,'#cc2349',5.5,9);ink(p,'#ff5368',2.8)}
       const [x,y]=at(.5)
       blocks.push([x,y])
     }
@@ -210,9 +212,14 @@ function makeMap(root,onPin){
     for(let i=paths.length-1;i>=0;i--){
       const {p,pick,station,relay}=paths[i],col=relay?'#ff965e':station?'#6aff9a':pick?'#ffeb24':'#16f6ea'
       c.globalAlpha=i>=2?.67:1
-      ink(p,'#08101f',9)
-      ink(p,col,4.8,13)
-      ink(p,relay?'#ffd7b4':station?'#baffd1':pick?'#fffb7b':'#78fff1',2)
+      if(light()){
+        ink(p,'#fff',8)
+        ink(p,relay?'#a45223':station?'#387552':pick?'#365e91':'#087773',5)
+      }else{
+        ink(p,'#08101f',9)
+        ink(p,col,4.8,13)
+        ink(p,relay?'#ffd7b4':station?'#baffd1':pick?'#fffb7b':'#78fff1',2)
+      }
       c.globalAlpha=1
     }
     c.restore()
@@ -260,7 +267,21 @@ function makeMap(root,onPin){
     const [x,y]=journey.at(model.progress())
     journey.el.style.left=x+'px';journey.el.style.top=y+'px'
   }
-  function paint(){drawCity();over()}
+  function paint(){
+    drawCity()
+    if(light()){
+      // Recolour only the basemap. Routes and pins keep their semantic colours.
+      ctx.save()
+      ctx.globalCompositeOperation='difference'
+      ctx.fillStyle='#fff'
+      ctx.fillRect(0,0,w,h)
+      ctx.globalCompositeOperation='color'
+      ctx.fillStyle='#e2e9ef'
+      ctx.fillRect(0,0,w,h)
+      ctx.restore()
+    }
+    over()
+  }
   function resize(){
     w=root.clientWidth;h=root.clientHeight
     ratio=Math.min(devicePixelRatio||1,2)
@@ -342,7 +363,7 @@ function makeMap(root,onPin){
     if(paused||!model||now-last<30)return
     last=now
     g.clearRect(0,0,w,h)
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(!light()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       for(const a of motes){
         let f=((now*.00016+a.n*.13)%1)
         if(a.n%3)f=1-f
@@ -364,12 +385,12 @@ function makeMap(root,onPin){
         const [x,y]=at(d/len),[a,b]=at((d+3)/len)
         g.save();g.translate(x,y);g.rotate(Math.atan2(b-y,a-x))
         g.beginPath();g.moveTo(-3,-4);g.lineTo(2,0);g.lineTo(-3,4)
-        g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle='#092638';g.stroke();g.restore()
+        g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle=light()?'#fff':'#092638';g.stroke();g.restore()
       }
     }
     riderPosition()
   }
   new ResizeObserver(resize).observe(root)
   resize();requestAnimationFrame(animate)
-  return {update,zoom,reset,pause:v=>{paused=v;riderPosition()},layer:()=>{detail=!detail;paint();return detail}}
+  return {paint,update,zoom,reset,pause:v=>{paused=v;riderPosition()},layer:()=>{detail=!detail;paint();return detail}}
 }

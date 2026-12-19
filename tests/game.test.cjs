@@ -767,3 +767,18 @@ test('pickup delays describe the actual order instead of always mentioning a kit
     else assert.doesNotMatch([title,desc,one,dialogue].join(''),/餐|后厨/)
   }
 })
+
+test('new careers open at breakfast and replay without shifting midnight saves',()=>{
+  const s=Game.newCareer(3)
+  assert.equal(s.time,480)
+  assert.equal(s.work,0)
+  assert.equal(s.next,484)
+  assert.ok(s.offers.every(o=>o.posted===480&&o.expires>480&&o.kind!=='夜宵'))
+  action(s,'take',1)
+  action(s,'tick',2)
+  assert.deepEqual(Game.replay(s.seed,s.actions,s.start),s)
+  assert.equal(Game.replay(3,[],{month:1,day:1,income:0,wallet:0,bike:0,champion:false}).time,0)
+  const day=Game.newCareer(1)
+  action(day,'finish')
+  assert.equal(Game.create(2,Game.following(day)).time,0)
+})

@@ -1,0 +1,67 @@
+/* Quiet, daylight palette. Keep layout and touch targets shared with the dark UI. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --sun:#365e91;--ice:#087773;--red:#ad394a;--fg:#243346;--muted:#56687e;
+  --line:#d8e0e9;--panel:#fff;--card:#fff;--wash:#f5f8fb;--active:#edf4fc;
+  --green:#387552;--orange:#964b20;--purple:#805282;
+  --shadow:0 2px 8px #23395212;
+  & :focus-visible{outline-color:var(--sun)}
+  & header,& aside,& #commands,& .meters{background:white;border-color:var(--line);box-shadow:var(--shadow)}
+  & #brand>div,& #brand i,& #rank,& .menuCover strong,& dialog:has(>.welcome) h2{transform:none;text-shadow:none}
+  & #brand svg{width:1.9em}
+  & #brand strong,& #rank,& .menuCover strong{font-family:inherit;font-weight:700}
+  & #brand strong{font-size:1.35em;letter-spacing:0}
+  & #brand small:after,& .pulse,& .primary:after{display:none}
+  & .banner,& .menuCover,& .result,& dialog:has(>.welcome) .modalTop{background:var(--wash);color:var(--fg)}
+  & .banner:hover{filter:none;background:var(--active)}
+  & .menuCover,& dialog:has(>.welcome) .modalTop{height:auto;min-height:0;padding-block:18px}
+  & .menuCover strong,& dialog:has(>.welcome) h2{font-size:23px}
+  & #identity,& #level,& .meters small,& .deadline,& .stop small,& .values i,& .row span,& .planTitle,& .credit a{color:var(--muted)}
+  & #level .track,& .gaugeBar,& .tabs b{background:#e6ecf2}
+  & #level{width:80%}
+  & #map,& #items{background:var(--wash)}
+  & .location,& #summary,& .tools button,& .garage,& .shiftHUD button,& #toast,& .offer button,& .pin-name,& .drop b{
+    background:#fffffff7;border-color:var(--line);box-shadow:var(--shadow);color:var(--fg)}
+  & #weather,& #summary .routeTitle,& .compass,& .welcome label,& p,& .radioLine{color:#415369;border-color:var(--line);text-shadow:none}
+  & #weather svg,& .shiftHUD span,& .offer button{color:var(--sun)}
+  & .offer button{border-color:#91a8c4}
+  & .credit,& #status{background:#fffffff2}
+  & #summary button{background:#edf7f6}
+  & .stats,& .meters #power:before{border-color:var(--line)}
+  & .tabs .active b{background:var(--sun)}
+  & #summary button,& .values div:first-child,& .sort,& .shiftHUD #boost{border-color:var(--line)}
+  & nav button,& .outline,& .square,& .vehicle,& input,& .stationChoice{
+    background:white;border-color:var(--line);color:var(--fg)}
+  & nav .board,& .planCard.next,& .vehicle.owned,& .choice:first-of-type,& .slot.now,& .own,& .order.selected{
+    background:var(--active);border-color:#94afce;box-shadow:none}
+  & .order.selected{border-color:var(--sun)}
+  & .order:hover,& .tools button:hover,& .outline:hover,& nav button:hover,& .square:hover,& .stationChoice:hover,& .shiftHUD button:hover,& #summary button:hover,& .choice:hover,& .meters button:hover{
+    background:var(--active);border-color:#91a8c4;color:var(--sun)}
+  & .mybike,& .drop,& .drop:after{border-color:white;color:white;box-shadow:0 1px 5px #26385033}
+  & .pin-name,& .drop b{color:var(--color)}
+  & .point.swap{--color:var(--green)}
+  & .point.relayPin{--color:var(--orange)}
+  & .kind.swap{background:var(--green)}
+  & .kind.relay{background:var(--orange)}
+  & .primary,& .kind,& .corner,& .tabs .active b,& #pause.resume,& .shiftHUD #boost[aria-pressed=true]{color:white;box-shadow:none}
+  & .primary:hover{background:#284b79}
+  & .tag,& .receipt .row{background:var(--wash);color:#475c74}
+  & .tag.hot,& .relayBrief,& .planCard.relayCard.next{background:#fff5ec;border-color:#e7c7ad;color:var(--orange)}
+  & .tag.rush,& .jam,& .lastRide{color:var(--red);background:#fff1f3;border-color:#e9c0c7;box-shadow:none}
+  & .tag.wet,& .opt,& .radioLine{background:#ecf6f5;border-color:#a4cbc7}
+  & .tag.special,& .shiftHUD .weekend strong,& .shiftHUD .weekend b,& .zone.z4{color:var(--purple)}
+  & .tag.special{background:#f6eff8;border-color:#e0cce5}
+  & .meters button{--gauge:var(--green)}
+  & .meters button.low,& .meters #power.low{--gauge:var(--red)}
+  & .marker.station button{background:#f4fcf7;border-color:#90b59e;box-shadow:var(--shadow);color:var(--green)}
+  & #boost.charged:after{background:var(--green);border-color:white}
+  & .swapText,& .stationChoice strong,& .shiftHUD .fresh strong,& .shiftHUD .fresh span,& #restPreview,& .zone.z0{color:var(--green)}
+  & .zone{color:var(--muted)}
+  & .zone.z1,& .life,& .outline.cyan{color:var(--ice)}
+  & .zone.z3,& .relayBrief b{color:var(--orange)}
+  & .restart,& .shiftHUD .tired strong,& .shiftHUD .tired span,& .lastRide small,& .lastRide strong{color:var(--red);text-shadow:none}
+  & dialog{background:white;border-color:var(--line);border-top-color:var(--sun);box-shadow:0 16px 60px #20395426}
+  & dialog::backdrop,& dialog:has(>.welcome)::backdrop{background:#687a913d;backdrop-filter:blur(3px)}
+  & .restInputs input{color-scheme:light}
+}
+:root[data-theme="light"] .themeOptions button[aria-pressed=true]{color:var(--sun);background:var(--active);border-color:var(--sun)}

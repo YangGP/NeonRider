@@ -3,7 +3,6 @@
   "private": true,
   "scripts": {
     "start": "node server.cjs",
-    "lan": "node server.cjs --lan",
     "test": "node --test tests/game.test.cjs",
     "test:ui": "node tests/play.mjs",
     "map": "node tools/build-map.mjs"
